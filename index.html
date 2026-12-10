@@ -227,7 +227,7 @@
     .command-submit { padding: 5px 8px; border: 1px solid var(--line-bright) !important; border-radius: 13px; white-space: nowrap; font-size: 8px; }
     .briefing { justify-self: end; padding: 8px 11px; border: 1px solid rgba(108,158,240,.42); border-radius: 5px; background: rgba(44,76,132,.3); color: #c3d9fa; cursor: pointer; font-size: 8px; white-space: nowrap; }
     .briefing:hover { border-color: #9dbcf5; }
-    .toast { position: fixed; z-index: 10; top: 65px; left: 50%; max-width: min(440px, calc(100vw - 30px)); padding: 11px 16px; border: 1px solid var(--line-bright); border-radius: 6px; background: #0a2638; color: #d7f6ff; box-shadow: 0 8px 25px #0007; opacity: 0; pointer-events: none; transform: translate(-50%, -7px); transition: .2s ease; }
+    .toast { position: fixed; z-index: 30; top: 65px; left: 50%; max-width: min(440px, calc(100vw - 30px)); padding: 11px 16px; border: 1px solid var(--line-bright); border-radius: 6px; background: #0a2638; color: #d7f6ff; box-shadow: 0 8px 25px #0007; opacity: 0; pointer-events: none; transform: translate(-50%, -7px); transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .dialog-backdrop { position: fixed; z-index: 20; inset: 0; padding: 20px; display: none; place-items: center; background: rgba(1,7,13,.75); backdrop-filter: blur(5px); }
     .dialog-backdrop.open { display: grid; }
@@ -237,6 +237,30 @@
     .dialog-body { margin: 17px 0 0; color: #a9c5d3; font-size: 11px; line-height: 1.8; }
     .dialog-body ul { margin: 10px 0 0; padding-left: 19px; }
     .dialog-body li { margin: 6px 0; }
+    .settings-form { display: grid; gap: 12px; }
+    .settings-form label { display: grid; gap: 6px; color: #a9c5d3; }
+    .settings-form input { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: #061421; color: var(--text); }
+    .settings-form input:focus { border-color: var(--cyan); }
+    .settings-form button, .chat-send { min-height: 36px; padding: 0 13px; border: 1px solid var(--line-bright); border-radius: 5px; background: rgba(24,109,141,.28); color: var(--cyan-soft); cursor: pointer; }
+    .settings-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .chat-backdrop { position: fixed; z-index: 25; inset: 0; padding: 18px; display: none; align-items: end; justify-content: center; background: rgba(1,7,13,.52); backdrop-filter: blur(3px); }
+    .chat-backdrop.open { display: flex; }
+    .chat-window { width: min(620px, 100%); max-height: min(70vh, 590px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-bright); border-radius: 10px; background: #071725; box-shadow: 0 0 35px rgba(56,218,250,.17); }
+    .chat-head { min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--cyan-soft); font: 10px var(--mono); letter-spacing: .1em; }
+    .chat-head-actions { display: flex; align-items: center; gap: 12px; }
+    .chat-voice, .chat-close { border: 0; background: none; color: var(--cyan); cursor: pointer; font: 11px var(--sans); }
+    .chat-close { color: var(--muted); font-size: 19px; }
+    .chat-messages { min-height: 110px; padding: 12px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; }
+    .chat-message { max-width: 88%; padding: 9px 11px; border: 1px solid rgba(100,177,205,.2); border-radius: 9px; background: rgba(12,35,54,.76); color: #c9dfe9; font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-message.user { align-self: flex-end; border-color: rgba(56,218,250,.35); background: rgba(15,67,86,.52); color: #d7f6ff; }
+    .chat-message.error { align-self: center; border-color: rgba(240,201,103,.35); color: #f0d998; }
+    .chat-message.pending { color: var(--muted); }
+    .chat-reply-form { padding: 9px; display: flex; gap: 7px; border-top: 1px solid var(--line); }
+    .chat-reply-form input { min-width: 0; flex: 1; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: #061421; color: var(--text); }
+    .chat-reply-form input:focus { border-color: var(--cyan); }
+    .chat-send:disabled, .command-submit:disabled { opacity: .5; cursor: wait; }
+    .ai-state { color: var(--amber) !important; }
+    .ai-state.connected { color: var(--green) !important; }
     @keyframes float { 0%,100% { margin-top: 0; } 50% { margin-top: -5px; } }
     .hidden-by-search { display: none !important; }
 
@@ -321,7 +345,7 @@
 
     <main class="main">
       <header class="topbar">
-        <div class="system-pill">SYSTEM STATUS &nbsp; <b>● OPTIMAL</b></div>
+        <div class="system-pill">SYSTEM STATUS &nbsp; <b>● OPTIMAL</b> &nbsp; <span class="ai-state" id="ai-status">● AI OFFLINE</span></div>
         <div class="clock"><span id="date"></span><strong id="time"></strong></div>
         <div class="top-actions">
           <input class="search" id="search" type="search" placeholder="⌕  Search..." aria-label="Search dashboard">
@@ -336,9 +360,9 @@
         <section class="panel overview" aria-label="AI core overview">
           <div class="panel-title">AI CORE OVERVIEW</div>
           <div class="metric-list">
-            <div class="metric searchable"><span class="metric-icon">◉</span><div class="metric-copy"><strong>AI Core</strong><span>Active</span></div></div>
+            <div class="metric searchable"><span class="metric-icon">◉</span><div class="metric-copy"><strong>AI Core</strong><span id="ai-core-state">Offline</span></div></div>
             <div class="metric searchable"><span class="metric-icon">▤</span><div class="metric-copy"><strong>Memory</strong><span>3,380 Stored</span></div></div>
-            <div class="metric searchable"><span class="metric-icon">♩</span><div class="metric-copy"><strong>Voice</strong><span>Online</span></div></div>
+            <div class="metric searchable"><span class="metric-icon">♩</span><div class="metric-copy"><strong>Voice</strong><span>Browser speech</span></div></div>
             <div class="metric searchable"><span class="metric-icon">♧</span><div class="metric-copy"><strong>Agents</strong><span>2 Running</span></div></div>
             <div class="metric searchable"><span class="metric-icon">✺</span><div class="metric-copy"><strong>LLMs</strong><span>4 Connected</span></div></div>
             <div class="metric searchable"><span class="metric-icon">⛨</span><div class="metric-copy"><strong>System</strong><span>Optimal</span></div></div>
@@ -417,17 +441,17 @@
             </div>
           </section>
           <section class="panel llm-panel" aria-label="LLM status">
-            <div class="panel-title panel-title-row"><span>LLM STATUS</span><small class="status-live">4 Connected</small></div>
+            <div class="panel-title panel-title-row"><span>LLM STATUS</span><small id="provider-count">0 Connected</small></div>
             <div class="provider-grid">
               <div class="provider searchable"><span class="provider-icon">✺</span><div><strong>Claude</strong><small>Not Linked</small></div></div>
-              <div class="provider searchable"><span class="provider-icon">◉</span><div><strong>OpenAI</strong><small>Not Linked</small></div></div>
+              <div class="provider searchable" id="openai-provider"><span class="provider-icon">◉</span><div><strong>OpenAI</strong><small>Not Linked</small></div></div>
               <div class="provider searchable"><span class="provider-icon">✦</span><div><strong>Gemini</strong><small>Not Linked</small></div></div>
-              <div class="provider searchable connected"><span class="provider-icon">⑨</span><div><strong>Groq</strong><small>Connected</small></div></div>
+              <div class="provider searchable"><span class="provider-icon">⑨</span><div><strong>Groq</strong><small>Not Linked</small></div></div>
               <div class="provider searchable"><span class="provider-icon">❮</span><div><strong>OpenRouter</strong><small>Not Linked</small></div></div>
               <div class="provider searchable"><span class="provider-icon">▣</span><div><strong>Ollama</strong><small>No Models</small></div></div>
-              <div class="provider searchable connected"><span class="provider-icon">✺</span><div><strong>Claude Code</strong><small>Connected</small></div></div>
-              <div class="provider searchable connected"><span class="provider-icon">◉</span><div><strong>Cursor</strong><small>Connected</small></div></div>
-              <div class="provider searchable connected"><span class="provider-icon">◉</span><div><strong>Copilot</strong><small>Connected</small></div></div>
+              <div class="provider searchable"><span class="provider-icon">✺</span><div><strong>Claude Code</strong><small>Not Linked</small></div></div>
+              <div class="provider searchable"><span class="provider-icon">◉</span><div><strong>Cursor</strong><small>Not Linked</small></div></div>
+              <div class="provider searchable"><span class="provider-icon">◉</span><div><strong>Copilot</strong><small>Not Linked</small></div></div>
             </div>
             <button class="manage-link" type="button" data-dialog="Manage providers">Manage Providers ›</button>
           </section>
@@ -446,6 +470,22 @@
     <button class="briefing" type="button" data-command="Give me an executive briefing">▷ &nbsp;Executive Briefing</button>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="chat-backdrop" id="chat-backdrop" role="presentation">
+    <section class="chat-window" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+      <header class="chat-head">
+        <span id="chat-title">JARVIS CONVERSATION</span>
+        <div class="chat-head-actions">
+          <button class="chat-voice" id="speech-toggle" type="button" aria-pressed="true" aria-label="Mute spoken replies">◖)) Voice on</button>
+          <button class="chat-close" id="chat-close" type="button" aria-label="Close conversation">×</button>
+        </div>
+      </header>
+      <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form class="chat-reply-form" id="chat-reply-form">
+        <input id="chat-reply-input" type="text" autocomplete="off" placeholder="Ask Jarvis..." aria-label="Reply to Jarvis">
+        <button class="chat-send" type="submit">SEND</button>
+      </form>
+    </section>
+  </div>
   <div class="dialog-backdrop" id="dialog-backdrop" role="presentation">
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
       <div class="dialog-head"><span id="dialog-title"></span><button class="dialog-close" type="button" aria-label="Close dialog">×</button></div>
@@ -453,10 +493,21 @@
     </section>
   </div>
   <script>
+    const API_ENDPOINT_KEY = "jarvisApiEndpoint";
     const dateNode = document.getElementById("date");
     const timeNode = document.getElementById("time");
     const toast = document.getElementById("toast");
     const backdrop = document.getElementById("dialog-backdrop");
+    const chatBackdrop = document.getElementById("chat-backdrop");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatReplyInput = document.getElementById("chat-reply-input");
+    const commandInput = document.getElementById("command-input");
+    const recognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let apiEndpoint = localStorage.getItem(API_ENDPOINT_KEY) || "";
+    let conversationHistory = [];
+    let recognition = null;
+    let isSending = false;
+    let speechEnabled = true;
     let toastTimer;
 
     function updateClock() {
@@ -490,7 +541,20 @@
 
     function openDialog(title) {
       document.getElementById("dialog-title").textContent = title.toUpperCase();
-      document.getElementById("dialog-body").innerHTML = `<p><strong>${title}</strong> is ready in your Jarvis workspace.</p><p>This dashboard is a front-end demo. Connect your assistant services to enable live ${title.toLowerCase()} data and actions.</p>`;
+      const body = document.getElementById("dialog-body");
+      if (title === "Settings") {
+        body.innerHTML = `<form class="settings-form" id="api-settings-form">
+          <p class="settings-note">Connect your Cloudflare Worker endpoint. Your OpenAI API key stays in Cloudflare and is never stored in this page.</p>
+          <label for="api-endpoint">Worker URL</label>
+          <input id="api-endpoint" type="url" inputmode="url" placeholder="https://your-worker.your-subdomain.workers.dev" required>
+          <button type="submit">Save and test connection</button>
+          <p class="settings-note" id="api-settings-status" role="status"></p>
+        </form>`;
+        document.getElementById("api-endpoint").value = apiEndpoint;
+        document.getElementById("api-settings-form").addEventListener("submit", saveApiEndpoint);
+      } else {
+        body.textContent = `${title} is ready in your Jarvis workspace. Live data and actions require a connected assistant service.`;
+      }
       backdrop.classList.add("open");
       document.querySelector(".dialog-close").focus();
     }
@@ -520,16 +584,151 @@
         item.classList.toggle("hidden-by-search", query !== "" && !item.textContent.toLowerCase().includes(query));
       });
     });
-    const commandInput = document.getElementById("command-input");
-    document.getElementById("command-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const command = commandInput.value.trim();
-      if (!command) {
-        commandInput.focus();
+    async function sendMessage(text) {
+      const message = text.trim();
+      if (!message || isSending) return;
+      if (!apiEndpoint) {
+        openDialog("Settings");
+        showToast("Connect your OpenAI Worker endpoint in Settings to chat.");
         return;
       }
-      showToast(`Command received: “${command}” — connect an AI provider to run it.`);
+      openChat();
+      appendMessage(message, "user");
       commandInput.value = "";
+      chatReplyInput.value = "";
+      isSending = true;
+      setSendingState(true);
+      const pending = appendMessage("Thinking…", "pending");
+      const history = [...conversationHistory, { role: "user", content: message }].slice(-12);
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 45000);
+      try {
+        const response = await fetch(`${apiEndpoint}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history }),
+          signal: controller.signal
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Assistant request failed (${response.status}).`);
+        if (typeof result.reply !== "string" || !result.reply.trim()) throw new Error("The AI provider returned an empty reply.");
+        pending.remove();
+        appendMessage(result.reply, "assistant");
+        conversationHistory = [...history, { role: "assistant", content: result.reply }].slice(-12);
+        speak(result.reply);
+      } catch (error) {
+        pending.remove();
+        const messageText = error.name === "AbortError"
+          ? "Jarvis took too long to respond. Please try again."
+          : error instanceof TypeError
+            ? "Could not reach the Worker. Check its URL, deployment, and CORS settings."
+            : error.message;
+        appendMessage(messageText, "error");
+        showToast(messageText);
+      } finally {
+        window.clearTimeout(timeout);
+        isSending = false;
+        setSendingState(false);
+      }
+    }
+
+    function appendMessage(text, role) {
+      const message = document.createElement("div");
+      message.className = `chat-message ${role}`;
+      message.textContent = text;
+      chatMessages.append(message);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return message;
+    }
+
+    function openChat() {
+      chatBackdrop.classList.add("open");
+    }
+    function closeChat() {
+      chatBackdrop.classList.remove("open");
+      window.speechSynthesis?.cancel();
+    }
+    function setSendingState(sending) {
+      document.querySelectorAll(".command-submit, .chat-send").forEach((button) => {
+        button.disabled = sending;
+        if (button.classList.contains("command-submit")) button.textContent = sending ? "…" : "SEND";
+      });
+    }
+    function speak(text) {
+      if (!speechEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = document.documentElement.lang || navigator.language;
+      window.speechSynthesis.speak(utterance);
+    }
+    async function saveApiEndpoint(event) {
+      event.preventDefault();
+      const status = document.getElementById("api-settings-status");
+      const input = document.getElementById("api-endpoint");
+      let candidate;
+      try {
+        candidate = new URL(input.value.trim());
+        if (candidate.protocol !== "https:" || candidate.username || candidate.password || candidate.search || candidate.hash || !["", "/"].includes(candidate.pathname)) {
+          throw new Error("Enter the HTTPS base URL for your Worker (without a path).");
+        }
+      } catch (error) {
+        status.textContent = error.message || "Enter a valid HTTPS Worker URL.";
+        return;
+      }
+      status.textContent = "Testing Worker…";
+      try {
+        const response = await fetch(`${candidate.origin}/health`);
+        const result = await response.json();
+        if (!response.ok || result.ok !== true) throw new Error(result.error || "Worker health check failed.");
+        if (!result.configured) throw new Error("Worker is reachable, but its OPENAI_API_KEY secret is not configured.");
+        apiEndpoint = candidate.origin;
+        localStorage.setItem(API_ENDPOINT_KEY, apiEndpoint);
+        status.textContent = "Connected to OpenAI through your Worker.";
+        setProviderState(true);
+        showToast("Jarvis is connected to OpenAI.");
+        window.setTimeout(closeDialog, 900);
+      } catch (error) {
+        status.textContent = error instanceof TypeError
+          ? "Could not reach the Worker. Check the URL and Worker CORS origin."
+          : error.message;
+      }
+    }
+
+    function setProviderState(connected) {
+      const state = document.getElementById("ai-status");
+      state.textContent = connected ? "● AI CONNECTED" : "● AI OFFLINE";
+      state.classList.toggle("connected", connected);
+      document.getElementById("ai-core-state").textContent = connected ? "Connected" : "Offline";
+      const provider = document.getElementById("openai-provider");
+      provider.classList.toggle("connected", connected);
+      provider.querySelector("small").textContent = connected ? "Connected" : "Not Linked";
+      document.getElementById("provider-count").textContent = connected ? "1 Connected" : "0 Connected";
+    }
+
+    async function checkSavedEndpoint() {
+      if (!apiEndpoint) return;
+      try {
+        const response = await fetch(`${apiEndpoint}/health`);
+        const result = await response.json();
+        setProviderState(response.ok && result.ok === true && result.configured === true);
+        if (!response.ok || result.ok !== true || result.configured !== true) {
+          showToast("Jarvis Worker is not ready. Check its OpenAI secret and rate-limit binding in Cloudflare.");
+        }
+      } catch (error) {
+        setProviderState(false);
+        showToast(error instanceof TypeError
+          ? "Jarvis Worker is unreachable. Check the Worker URL and CORS settings."
+          : `Jarvis connection check failed: ${error.message}`);
+      }
+    }
+
+    document.getElementById("command-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(commandInput.value);
+    });
+    document.getElementById("chat-reply-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(chatReplyInput.value);
     });
     document.querySelectorAll("[data-command]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -545,13 +744,66 @@
     const micButton = document.querySelector(".mic-button");
     const voiceHint = document.getElementById("voice-hint");
     function toggleListening() {
-      const listening = micButton.classList.toggle("listening");
-      micButton.setAttribute("aria-label", listening ? "Stop voice listening" : "Start voice listening");
-      voiceHint.textContent = listening ? "Listening… (demo)" : "Tap to speak";
-      showToast(listening ? "Voice mode on — connect speech recognition for live input." : "Voice mode off.");
+      if (!recognitionConstructor) {
+        showToast("Speech recognition is not supported in this browser. You can still type to Jarvis.");
+        return;
+      }
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new recognitionConstructor();
+      recognition.lang = navigator.language || "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      micButton.classList.add("listening");
+      micButton.setAttribute("aria-label", "Stop voice listening");
+      voiceHint.textContent = "Listening…";
+      try {
+        recognition.start();
+      } catch (error) {
+        recognition = null;
+        micButton.classList.remove("listening");
+        micButton.setAttribute("aria-label", "Start voice listening");
+        voiceHint.textContent = "Tap to speak";
+        showToast(`Could not start speech recognition: ${error.message}`);
+        return;
+      }
+      recognition.onresult = (event) => {
+        const transcript = event.results[event.resultIndex][0].transcript.trim();
+        if (transcript) sendMessage(transcript);
+      };
+      recognition.onerror = (event) => {
+        const message = event.error === "not-allowed"
+          ? "Microphone permission was denied. Allow microphone access in your browser settings."
+          : event.error === "no-speech"
+            ? "No speech was detected. Tap the microphone and try again."
+            : `Speech recognition failed: ${event.error}.`;
+        showToast(message);
+      };
+      recognition.onend = () => {
+        recognition = null;
+        micButton.classList.remove("listening");
+        micButton.setAttribute("aria-label", "Start voice listening");
+        voiceHint.textContent = "Tap to speak";
+      };
     }
     micButton.addEventListener("click", toggleListening);
     document.querySelector(".command-mic").addEventListener("click", toggleListening);
+    document.getElementById("chat-close").addEventListener("click", closeChat);
+    chatBackdrop.addEventListener("click", (event) => {
+      if (event.target === chatBackdrop) closeChat();
+    });
+    document.getElementById("speech-toggle").addEventListener("click", (event) => {
+      speechEnabled = !speechEnabled;
+      event.currentTarget.setAttribute("aria-pressed", String(speechEnabled));
+      event.currentTarget.setAttribute("aria-label", speechEnabled ? "Mute spoken replies" : "Enable spoken replies");
+      event.currentTarget.textContent = speechEnabled ? "◖)) Voice on" : "◖)) Voice off";
+      if (!speechEnabled) window.speechSynthesis?.cancel();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeChat();
+    });
     document.querySelector(".focus-button").addEventListener("click", (event) => {
       const enabled = event.currentTarget.classList.toggle("enabled");
       document.body.classList.toggle("focus-mode", enabled);
@@ -560,6 +812,7 @@
     const focusStyle = document.createElement("style");
     focusStyle.textContent = ".focus-mode .feed, .focus-mode .quick-panel { opacity: .28; } .focus-mode .core-panel { box-shadow: 0 0 25px rgba(56,218,250,.2); }";
     document.head.append(focusStyle);
+    checkSavedEndpoint();
   </script>
 </body>
 </html>

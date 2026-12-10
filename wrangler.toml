@@ -1,0 +1,9 @@
+name = "jarvis-ai-api"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+workers_dev = true
+
+[[ratelimits]]
+name = "JARVIS_RATE_LIMITER"
+namespace_id = "100001"
+simple = { limit = 10, period = 60 }
