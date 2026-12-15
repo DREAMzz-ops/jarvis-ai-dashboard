@@ -1,14 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#06111d">
   <meta name="description" content="Jarvis AI command center dashboard.">
   <title>Jarvis AI — Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -130,12 +128,15 @@
     .core-panel::before, .core-panel::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
     .core-panel::before { opacity: .34; background-image: radial-gradient(#73dfff 0.7px, transparent .8px); background-size: 19px 19px; mask-image: linear-gradient(transparent, black 17%, black 88%, transparent); }
     .core-panel::after { background: linear-gradient(90deg, rgba(4,15,27,.4), transparent 22%, transparent 78%, rgba(4,15,27,.4)); }
-    .orbit { --tilt: 68deg; --angle: 0deg; --orbit-speed: 16s; position: absolute; left: 50%; top: 51%; border: 1px solid rgba(77, 201, 239, .36); border-radius: 50%; transform-style: preserve-3d; animation: orbital-spin var(--orbit-speed) linear infinite; pointer-events: none; }
-    .orbit::after { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #9cecff; box-shadow: 0 0 10px 3px rgba(56,218,250,.55); content: ""; }
-    .orbit.one { width: 66%; height: 47%; --tilt: 69deg; --angle: -12deg; --orbit-speed: 13s; }
-    .orbit.two { width: 79%; height: 26%; --tilt: 73deg; --angle: 9deg; --orbit-speed: 19s; border-color: rgba(77,201,239,.27); }
-    .orbit.three { width: 55%; height: 60%; --tilt: 58deg; --angle: 52deg; --orbit-speed: 25s; border-color: rgba(77,201,239,.23); }
-    @keyframes orbital-spin { from { transform: translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(var(--angle)); } to { transform: translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(calc(var(--angle) + 360deg)); } }
+    .orbit { --tilt: 68deg; --angle: 0deg; --planet-speed: 12s; position: absolute; left: 50%; top: 51%; border: 1px solid rgba(77, 201, 239, .36); border-radius: 50%; transform: translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(var(--angle)); transform-style: preserve-3d; pointer-events: none; }
+    .planet-track { position: absolute; inset: 0; transform-style: preserve-3d; animation: planet-orbit var(--planet-speed) linear infinite; }
+    .planet { position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border: 1px solid rgba(208,249,255,.82); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #e5fcff 0 10%, #63d8f3 34%, #16749d 76%); box-shadow: 0 0 9px 2px rgba(56,218,250,.48); transform: translateX(-50%); }
+    .orbit.one { width: 66%; height: 47%; --tilt: 69deg; --angle: -12deg; --planet-speed: 11s; }
+    .orbit.two { width: 79%; height: 26%; --tilt: 73deg; --angle: 9deg; --planet-speed: 15s; border-color: rgba(77,201,239,.27); }
+    .orbit.two .planet { width: 6px; height: 6px; top: -3px; background: radial-gradient(circle at 32% 28%, #fff2d5 0 10%, #f0bf67 38%, #a96534 80%); box-shadow: 0 0 8px 2px rgba(240,191,103,.42); }
+    .orbit.three { width: 55%; height: 60%; --tilt: 58deg; --angle: 52deg; --planet-speed: 18s; border-color: rgba(77,201,239,.23); }
+    .orbit.three .planet { width: 7px; height: 7px; background: radial-gradient(circle at 32% 28%, #f5eaff 0 10%, #bc8aff 38%, #6545a0 80%); box-shadow: 0 0 8px 2px rgba(188,138,255,.42); }
+    @keyframes planet-orbit { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
     .core-globe {
       position: absolute; left: 50%; top: 47%; width: clamp(138px, 30vw, 174px); aspect-ratio: 1;
       border: 1px solid rgba(103,220,250,.64); border-radius: 50%;
@@ -311,10 +312,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-      .core-panel .orbit { animation: none !important; }
+      .core-panel .planet-track { animation: none !important; }
     }
   </style>
-</head>
+<style>.focus-mode .feed, .focus-mode .quick-panel { opacity: .28; } .focus-mode .core-panel { box-shadow: 0 0 25px rgba(56,218,250,.2); }</style></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main sidebar">
@@ -333,13 +334,13 @@
           <button class="nav-item" type="button" data-section="Memory"><span class="nav-icon">▤</span>Memory</button>
           <button class="nav-item" type="button" data-section="Conversations"><span class="nav-icon">▱</span>Conversations<span class="nav-count">12</span></button>
           <button class="nav-item" type="button" data-section="Knowledge Base"><span class="nav-icon">♧</span>Knowledge Base</button>
-          <button class="nav-item" type="button" data-section="Tools & Skills"><span class="nav-icon">⚒</span>Tools &amp; Skills<span class="nav-count">18</span></button>
+          <button class="nav-item" type="button" data-section="Tools &amp; Skills"><span class="nav-icon">⚒</span>Tools &amp; Skills<span class="nav-count">18</span></button>
           <button class="nav-item" type="button" data-section="Workflows"><span class="nav-icon">⌘</span>Workflows</button>
         </nav>
       </div>
       <section class="voice-card" aria-label="Voice status">
         <div class="voice-card-head"><span>VOICE STATUS</span><span>›</span></div>
-        <div class="voice-wave" aria-hidden="true"></div>
+        <div class="voice-wave" aria-hidden="true"><i style="--h: 5px;"></i><i style="--h: 24px;"></i><i style="--h: 28px;"></i><i style="--h: 12px;"></i><i style="--h: 19px;"></i><i style="--h: 29px;"></i><i style="--h: 19px;"></i><i style="--h: 12px;"></i><i style="--h: 28px;"></i><i style="--h: 25px;"></i><i style="--h: 5px;"></i><i style="--h: 24px;"></i><i style="--h: 28px;"></i><i style="--h: 13px;"></i><i style="--h: 19px;"></i><i style="--h: 29px;"></i><i style="--h: 19px;"></i><i style="--h: 12px;"></i><i style="--h: 28px;"></i><i style="--h: 25px;"></i><i style="--h: 5px;"></i><i style="--h: 24px;"></i><i style="--h: 28px;"></i><i style="--h: 13px;"></i><i style="--h: 19px;"></i><i style="--h: 29px;"></i><i style="--h: 20px;"></i><i style="--h: 12px;"></i><i style="--h: 28px;"></i><i style="--h: 25px;"></i><i style="--h: 6px;"></i><i style="--h: 24px;"></i><i style="--h: 28px;"></i><i style="--h: 13px;"></i><i style="--h: 19px;"></i><i style="--h: 29px;"></i><i style="--h: 20px;"></i><i style="--h: 12px;"></i></div>
         <button class="mic-button" type="button" aria-label="Start voice listening">♩</button>
         <div class="voice-hint" id="voice-hint">Tap to speak</div>
       </section>
@@ -349,7 +350,7 @@
     <main class="main">
       <header class="topbar">
         <div class="system-pill">SYSTEM STATUS &nbsp; <b>● OPTIMAL</b> &nbsp; <span class="ai-state" id="ai-status">● AI OFFLINE</span></div>
-        <div class="clock"><span id="date"></span><strong id="time"></strong></div>
+        <div class="clock"><span id="date">Tuesday, December 15, 2026</span><strong id="time">02:32:09 PM</strong></div>
         <div class="top-actions">
           <input class="search" id="search" type="search" placeholder="⌕  Search..." aria-label="Search dashboard">
           <button class="icon-button" type="button" data-dialog="Quick access" aria-label="Quick access">▦</button>
@@ -373,9 +374,9 @@
         </section>
 
         <section class="panel core-panel" aria-label="Jarvis AI core visualization">
-          <div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div>
+          <div class="orbit one" aria-hidden="true"><span class="planet-track"><span class="planet"></span></span></div><div class="orbit two" aria-hidden="true"><span class="planet-track"><span class="planet"></span></span></div><div class="orbit three" aria-hidden="true"><span class="planet-track"><span class="planet"></span></span></div>
           <div class="core-globe">
-            <canvas class="globe-canvas" id="globe-canvas" role="img" tabindex="0" aria-label="Interactive three-dimensional Jarvis globe. Drag or swipe to rotate it. Use the arrow keys to spin."></canvas>
+            <canvas class="globe-canvas" id="globe-canvas" role="img" tabindex="0" aria-label="Interactive three-dimensional Jarvis globe. Drag or swipe to rotate it. Use the arrow keys to spin." width="136" height="136"></canvas>
             <div class="core-wordmark"><strong>JARVIS</strong><span>AI CORE</span><small class="core-version">v3.0.0</small></div>
             <span class="globe-hint" aria-hidden="true">DRAG OR SWIPE TO ROTATE</span>
           </div>
@@ -397,8 +398,8 @@
           <section class="panel agents-panel" aria-label="Active agents">
             <div class="panel-title panel-title-row"><span>ACTIVE AGENTS</span><button class="view-all" type="button" data-dialog="Active agents">View All ›</button></div>
             <div class="agent-grid">
-              <div class="agent searchable"><span class="agent-icon">‹/›</span><div><strong>Coding Agent</strong><small>● Active</small><div class="agent-wave"></div></div></div>
-              <div class="agent searchable"><span class="agent-icon">⌕</span><div><strong>Research Agent</strong><small>● Active</small><div class="agent-wave"></div></div></div>
+              <div class="agent searchable"><span class="agent-icon">‹/›</span><div><strong>Coding Agent</strong><small>● Active</small><div class="agent-wave"><i style="--h: 2px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i><i style="--h: 8px;"></i><i style="--h: 5px;"></i><i style="--h: 10px;"></i><i style="--h: 2px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i><i style="--h: 9px;"></i><i style="--h: 5px;"></i><i style="--h: 10px;"></i><i style="--h: 3px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i></div></div></div>
+              <div class="agent searchable"><span class="agent-icon">⌕</span><div><strong>Research Agent</strong><small>● Active</small><div class="agent-wave"><i style="--h: 2px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i><i style="--h: 8px;"></i><i style="--h: 5px;"></i><i style="--h: 10px;"></i><i style="--h: 2px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i><i style="--h: 9px;"></i><i style="--h: 5px;"></i><i style="--h: 10px;"></i><i style="--h: 3px;"></i><i style="--h: 10px;"></i><i style="--h: 6px;"></i><i style="--h: 8px;"></i></div></div></div>
               <div class="agent searchable standby"><span class="agent-icon">▤</span><div><strong>Memory Agent</strong><small>● Standby</small></div></div>
               <div class="agent searchable standby"><span class="agent-icon">◎</span><div><strong>Browser Agent</strong><small>● Standby</small></div></div>
               <div class="agent searchable standby"><span class="agent-icon">☷</span><div><strong>Task Agent</strong><small>● Standby</small></div></div>
@@ -440,8 +441,8 @@
             <div class="panel-title">MEMORY INSIGHTS</div>
             <div class="memory-content">
               <svg class="memory-graph" viewBox="0 0 210 72" role="img" aria-label="Memory activity graph">
-                <path d="M5 51 24 31 43 40 61 24 80 34 99 19 118 42 137 27 156 49 175 38 204 47" fill="none" stroke="#38dafa" stroke-width="1.2"/>
-                <g fill="#a2f1ff"><circle cx="5" cy="51" r="2"/><circle cx="24" cy="31" r="2"/><circle cx="43" cy="40" r="2"/><circle cx="61" cy="24" r="2"/><circle cx="80" cy="34" r="2"/><circle cx="99" cy="19" r="2"/><circle cx="118" cy="42" r="2"/><circle cx="137" cy="27" r="2"/><circle cx="156" cy="49" r="2"/><circle cx="175" cy="38" r="2"/><circle cx="204" cy="47" r="2"/></g>
+                <path d="M5 51 24 31 43 40 61 24 80 34 99 19 118 42 137 27 156 49 175 38 204 47" fill="none" stroke="#38dafa" stroke-width="1.2"></path>
+                <g fill="#a2f1ff"><circle cx="5" cy="51" r="2"></circle><circle cx="24" cy="31" r="2"></circle><circle cx="43" cy="40" r="2"></circle><circle cx="61" cy="24" r="2"></circle><circle cx="80" cy="34" r="2"></circle><circle cx="99" cy="19" r="2"></circle><circle cx="118" cy="42" r="2"></circle><circle cx="137" cy="27" r="2"></circle><circle cx="156" cy="49" r="2"></circle><circle cx="175" cy="38" r="2"></circle><circle cx="204" cy="47" r="2"></circle></g>
               </svg>
               <div class="memory-stats">Memories<b>3,380</b>Session Turns<b>22</b>Tool Calls<b>14</b></div>
               <button class="memory-link" type="button" data-dialog="Memory map">View Memory Map ›</button>
@@ -998,5 +999,6 @@
     document.head.append(focusStyle);
     checkSavedEndpoint();
   </script>
-</body>
-</html>
+
+
+</body></html>
