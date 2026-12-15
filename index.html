@@ -126,31 +126,32 @@
     .metric-copy span { margin-top: 3px; color: var(--cyan); font-size: 8px; }
     .metric:nth-child(4) .metric-copy span { color: var(--purple); }
     .metric:nth-child(5) .metric-copy span { color: var(--amber); }
-    .core-panel { position: relative; height: 227px; overflow: hidden; background: radial-gradient(ellipse at center, rgba(11,63,94,.48), rgba(4,17,30,.8) 69%); }
+    .core-panel { position: relative; height: 227px; overflow: hidden; perspective: 700px; background: radial-gradient(ellipse at center, rgba(11,63,94,.48), rgba(4,17,30,.8) 69%); }
     .core-panel::before, .core-panel::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
     .core-panel::before { opacity: .34; background-image: radial-gradient(#73dfff 0.7px, transparent .8px); background-size: 19px 19px; mask-image: linear-gradient(transparent, black 17%, black 88%, transparent); }
     .core-panel::after { background: linear-gradient(90deg, rgba(4,15,27,.4), transparent 22%, transparent 78%, rgba(4,15,27,.4)); }
-    .orbit { position: absolute; left: 50%; top: 51%; border: 1px solid rgba(77, 201, 239, .3); border-radius: 50%; transform: translate(-50%, -50%); }
-    .orbit.one { width: 66%; height: 47%; transform: translate(-50%,-50%) rotate(-12deg); }
-    .orbit.two { width: 79%; height: 26%; transform: translate(-50%,-50%) rotate(9deg); }
-    .orbit.three { width: 55%; height: 60%; transform: translate(-50%,-50%) rotate(52deg); }
+    .orbit { --tilt: 68deg; --angle: 0deg; --orbit-speed: 16s; position: absolute; left: 50%; top: 51%; border: 1px solid rgba(77, 201, 239, .36); border-radius: 50%; transform-style: preserve-3d; animation: orbital-spin var(--orbit-speed) linear infinite; pointer-events: none; }
+    .orbit::after { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #9cecff; box-shadow: 0 0 10px 3px rgba(56,218,250,.55); content: ""; }
+    .orbit.one { width: 66%; height: 47%; --tilt: 69deg; --angle: -12deg; --orbit-speed: 13s; }
+    .orbit.two { width: 79%; height: 26%; --tilt: 73deg; --angle: 9deg; --orbit-speed: 19s; border-color: rgba(77,201,239,.27); }
+    .orbit.three { width: 55%; height: 60%; --tilt: 58deg; --angle: 52deg; --orbit-speed: 25s; border-color: rgba(77,201,239,.23); }
+    @keyframes orbital-spin { from { transform: translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(var(--angle)); } to { transform: translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(calc(var(--angle) + 360deg)); } }
     .core-globe {
-      position: absolute; left: 50%; top: 47%; width: 152px; aspect-ratio: 1; display: grid; place-items: center;
-      border: 1px solid rgba(103,220,250,.57); border-radius: 50%;
-      background:
-        repeating-linear-gradient(0deg, transparent 0 15px, rgba(94,206,241,.14) 16px, transparent 17px 28px),
-        repeating-linear-gradient(90deg, transparent 0 18px, rgba(94,206,241,.13) 19px, transparent 20px 31px),
-        radial-gradient(circle at 38% 30%, rgba(27,128,169,.43), rgba(5,25,42,.35) 65%);
-      box-shadow: 0 0 31px rgba(55,207,249,.2), inset 0 0 32px rgba(69,188,234,.18);
+      position: absolute; left: 50%; top: 47%; width: clamp(138px, 30vw, 174px); aspect-ratio: 1;
+      border: 1px solid rgba(103,220,250,.64); border-radius: 50%;
+      background: radial-gradient(circle at 35% 29%, rgba(28,125,164,.28), rgba(5,25,42,.55) 66%, rgba(3,14,25,.92));
+      box-shadow: 0 0 38px rgba(55,207,249,.28), inset -16px -12px 30px rgba(0,0,0,.4), inset 8px 8px 26px rgba(83,211,247,.17);
       transform: translate(-50%,-50%);
-      animation: float 6s ease-in-out infinite;
+      touch-action: none;
+      user-select: none;
     }
-    .core-globe::before, .core-globe::after { position: absolute; inset: 12px -8px; border: 1px solid rgba(110,222,247,.25); border-radius: 50%; content: ""; transform: rotate(40deg); }
-    .core-globe::after { inset: -5px 24px; transform: rotate(-37deg); }
-    .core-wordmark { position: relative; z-index: 1; color: var(--cyan); text-align: center; text-shadow: 0 0 16px rgba(56,218,250,.65); }
+    .globe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; cursor: grab; touch-action: none; }
+    .globe-canvas:active { cursor: grabbing; }
+    .core-wordmark { position: absolute; top: 50%; left: 50%; z-index: 1; color: var(--cyan); text-align: center; text-shadow: 0 0 16px rgba(56,218,250,.65); pointer-events: none; transform: translate(-50%,-50%); }
     .core-wordmark strong { display: block; font-size: 25px; letter-spacing: .24em; }
     .core-wordmark span { display: block; margin-top: 7px; font: 500 10px var(--mono); letter-spacing: .38em; }
-    .core-version { position: absolute; top: 81%; color: #8dd9e9; font: 8px var(--mono); }
+    .core-version { display: block; margin-top: 6px; color: #8dd9e9; font: 8px var(--mono); }
+    .globe-hint { position: absolute; bottom: 12%; left: 50%; z-index: 1; color: rgba(141,238,255,.62); font: 6px var(--mono); letter-spacing: .12em; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
     .feed-list { padding: 0 9px 7px; display: grid; gap: 4px; }
     .feed-item { min-height: 32px; padding: 5px 6px; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 6px; border: 1px solid rgba(100,177,205,.14); border-radius: 5px; background: rgba(12,35,54,.59); }
     .feed-item .feed-icon { color: var(--cyan); font-size: 12px; }
@@ -261,7 +262,6 @@
     .chat-send:disabled, .command-submit:disabled { opacity: .5; cursor: wait; }
     .ai-state { color: var(--amber) !important; }
     .ai-state.connected { color: var(--green) !important; }
-    @keyframes float { 0%,100% { margin-top: 0; } 50% { margin-top: -5px; } }
     .hidden-by-search { display: none !important; }
 
     @media (min-width: 1500px) { .main { max-width: 1750px; margin: 0 auto; width: 100%; } }
@@ -309,7 +309,10 @@
       .briefing { grid-column: 2; grid-row: 1; padding: 8px; }
       .provider-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .core-panel .orbit { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -364,14 +367,18 @@
             <div class="metric searchable"><span class="metric-icon">▤</span><div class="metric-copy"><strong>Memory</strong><span>3,380 Stored</span></div></div>
             <div class="metric searchable"><span class="metric-icon">♩</span><div class="metric-copy"><strong>Voice</strong><span>Browser speech</span></div></div>
             <div class="metric searchable"><span class="metric-icon">♧</span><div class="metric-copy"><strong>Agents</strong><span>2 Running</span></div></div>
-            <div class="metric searchable"><span class="metric-icon">✺</span><div class="metric-copy"><strong>LLMs</strong><span>4 Connected</span></div></div>
+            <div class="metric searchable"><span class="metric-icon">✺</span><div class="metric-copy"><strong>LLMs</strong><span id="provider-overview-state">0 Connected</span></div></div>
             <div class="metric searchable"><span class="metric-icon">⛨</span><div class="metric-copy"><strong>System</strong><span>Optimal</span></div></div>
           </div>
         </section>
 
         <section class="panel core-panel" aria-label="Jarvis AI core visualization">
           <div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div>
-          <div class="core-globe"><div class="core-wordmark"><strong>JARVIS</strong><span>AI CORE</span><small class="core-version">v3.0.0</small></div></div>
+          <div class="core-globe">
+            <canvas class="globe-canvas" id="globe-canvas" role="img" tabindex="0" aria-label="Interactive three-dimensional Jarvis globe. Drag or swipe to rotate it. Use the arrow keys to spin."></canvas>
+            <div class="core-wordmark"><strong>JARVIS</strong><span>AI CORE</span><small class="core-version">v3.0.0</small></div>
+            <span class="globe-hint" aria-hidden="true">DRAG OR SWIPE TO ROTATE</span>
+          </div>
         </section>
 
         <section class="panel feed" aria-label="Live intelligence feed">
@@ -503,12 +510,188 @@
     const chatReplyInput = document.getElementById("chat-reply-input");
     const commandInput = document.getElementById("command-input");
     const recognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const globeCanvas = document.getElementById("globe-canvas");
+    const globeContext = globeCanvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let apiEndpoint = localStorage.getItem(API_ENDPOINT_KEY) || "";
     let conversationHistory = [];
     let recognition = null;
     let isSending = false;
     let speechEnabled = true;
     let toastTimer;
+    let globeWidth = 0;
+    let globeHeight = 0;
+    let globeYaw = 0.35;
+    let globePitch = -0.16;
+    let globeSpin = 0.00065;
+    let globeDrag = null;
+    let previousFrame = 0;
+
+    function resizeGlobe() {
+      const bounds = globeCanvas.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      globeWidth = bounds.width;
+      globeHeight = bounds.height;
+      globeCanvas.width = Math.max(1, Math.round(globeWidth * pixelRatio));
+      globeCanvas.height = Math.max(1, Math.round(globeHeight * pixelRatio));
+      globeContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    function drawGlobe(timestamp) {
+      const elapsed = previousFrame ? Math.min(timestamp - previousFrame, 50) : 16;
+      previousFrame = timestamp;
+      if (!globeDrag && !reducedMotion) globeYaw += globeSpin * elapsed;
+      const width = globeWidth;
+      const height = globeHeight;
+      if (width > 0 && height > 0) {
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const radius = Math.min(width, height) * 0.48;
+        globeContext.clearRect(0, 0, width, height);
+        const sphere = globeContext.createRadialGradient(
+          centerX - radius * 0.34, centerY - radius * 0.38, radius * 0.04,
+          centerX + radius * 0.12, centerY + radius * 0.12, radius * 1.2
+        );
+        sphere.addColorStop(0, "rgba(31, 135, 174, 0.38)");
+        sphere.addColorStop(0.55, "rgba(8, 44, 67, 0.42)");
+        sphere.addColorStop(1, "rgba(1, 9, 18, 0.8)");
+        globeContext.beginPath();
+        globeContext.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        globeContext.fillStyle = sphere;
+        globeContext.fill();
+
+        const project = (longitude, latitude) => {
+          const cosLatitude = Math.cos(latitude);
+          const x = cosLatitude * Math.sin(longitude);
+          const y = Math.sin(latitude);
+          const z = cosLatitude * Math.cos(longitude);
+          const yawX = x * Math.cos(globeYaw) + z * Math.sin(globeYaw);
+          const yawZ = -x * Math.sin(globeYaw) + z * Math.cos(globeYaw);
+          const pitchY = y * Math.cos(globePitch) - yawZ * Math.sin(globePitch);
+          const depth = y * Math.sin(globePitch) + yawZ * Math.cos(globePitch);
+          return {
+            x: centerX + yawX * radius,
+            y: centerY - pitchY * radius,
+            depth
+          };
+        };
+        const drawCurve = (points) => {
+          globeContext.beginPath();
+          let drawing = false;
+          for (let index = 0; index < points.length; index += 1) {
+            const point = points[index];
+            if (point.depth <= 0.015) {
+              drawing = false;
+              continue;
+            }
+            if (!drawing) {
+              globeContext.moveTo(point.x, point.y);
+              drawing = true;
+            } else {
+              globeContext.lineTo(point.x, point.y);
+            }
+          }
+          globeContext.stroke();
+        };
+
+        globeContext.save();
+        globeContext.beginPath();
+        globeContext.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        globeContext.clip();
+        for (let latitude = -75; latitude <= 75; latitude += 15) {
+          const angle = latitude * Math.PI / 180;
+          const points = [];
+          for (let step = 0; step <= 144; step += 1) {
+            points.push(project(step / 144 * Math.PI * 2, angle));
+          }
+          globeContext.strokeStyle = latitude === 0 ? "rgba(73, 220, 250, .4)" : "rgba(83, 205, 241, .22)";
+          globeContext.lineWidth = latitude === 0 ? 1 : 0.7;
+          drawCurve(points);
+        }
+        for (let longitude = 0; longitude < 360; longitude += 20) {
+          const angle = longitude * Math.PI / 180;
+          const points = [];
+          for (let step = 0; step <= 96; step += 1) {
+            points.push(project(angle, (step / 96 - 0.5) * Math.PI));
+          }
+          globeContext.strokeStyle = "rgba(83, 205, 241, .24)";
+          globeContext.lineWidth = 0.7;
+          drawCurve(points);
+        }
+
+        for (let index = 0; index < 38; index += 1) {
+          const longitude = index * 2.399963;
+          const latitude = Math.asin(1 - 2 * (index + 0.5) / 38);
+          const point = project(longitude, latitude);
+          if (point.depth <= 0.04) continue;
+          const dotRadius = point.depth > 0.68 ? 1.65 : 1;
+          globeContext.beginPath();
+          globeContext.arc(point.x, point.y, dotRadius, 0, Math.PI * 2);
+          globeContext.fillStyle = `rgba(157, 241, 255, ${0.35 + point.depth * 0.55})`;
+          globeContext.shadowColor = "rgba(56, 218, 250, .8)";
+          globeContext.shadowBlur = point.depth > 0.68 ? 7 : 3;
+          globeContext.fill();
+        }
+        globeContext.restore();
+
+        const rim = globeContext.createRadialGradient(centerX, centerY, radius * 0.84, centerX, centerY, radius);
+        rim.addColorStop(0, "rgba(69, 217, 250, 0)");
+        rim.addColorStop(0.82, "rgba(69, 217, 250, .04)");
+        rim.addColorStop(1, "rgba(93, 231, 255, .42)");
+        globeContext.beginPath();
+        globeContext.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        globeContext.fillStyle = rim;
+        globeContext.fill();
+      }
+      window.requestAnimationFrame(drawGlobe);
+    }
+
+    resizeGlobe();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resizeGlobe).observe(globeCanvas);
+    } else {
+      window.addEventListener("resize", resizeGlobe);
+    }
+    globeCanvas.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      globeDrag = { x: event.clientX, y: event.clientY };
+      globeCanvas.setPointerCapture(event.pointerId);
+      globeCanvas.focus();
+    });
+    globeCanvas.addEventListener("pointermove", (event) => {
+      if (!globeDrag) return;
+      const deltaX = event.clientX - globeDrag.x;
+      const deltaY = event.clientY - globeDrag.y;
+      globeYaw += deltaX / Math.max(globeWidth, 1);
+      globePitch = Math.max(-1.25, Math.min(1.25, globePitch + deltaY / Math.max(globeHeight, 1)));
+      const movement = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+      if (movement !== 0) globeSpin = Math.sign(movement) * 0.00065;
+      globeDrag = { x: event.clientX, y: event.clientY };
+    });
+    globeCanvas.addEventListener("pointerup", () => {
+      globeDrag = null;
+    });
+    globeCanvas.addEventListener("pointercancel", () => {
+      globeDrag = null;
+    });
+    globeCanvas.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 0.24 : 0.1;
+      if (event.key === "ArrowLeft") {
+        globeYaw -= step;
+        globeSpin = -0.00065;
+      } else if (event.key === "ArrowRight") {
+        globeYaw += step;
+        globeSpin = 0.00065;
+      } else if (event.key === "ArrowUp") {
+        globePitch = Math.max(-1.25, globePitch - step);
+      } else if (event.key === "ArrowDown") {
+        globePitch = Math.min(1.25, globePitch + step);
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+    window.requestAnimationFrame(drawGlobe);
 
     function updateClock() {
       const now = new Date();
@@ -702,6 +885,7 @@
       const provider = document.getElementById("openai-provider");
       provider.classList.toggle("connected", connected);
       provider.querySelector("small").textContent = connected ? "Connected" : "Not Linked";
+      document.getElementById("provider-overview-state").textContent = connected ? "1 Connected" : "0 Connected";
       document.getElementById("provider-count").textContent = connected ? "1 Connected" : "0 Connected";
     }
 
